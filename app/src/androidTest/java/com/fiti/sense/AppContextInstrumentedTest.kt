@@ -12,7 +12,7 @@ class AppContextInstrumentedTest {
     @Test
     fun useAppContextMatchesPackageAndDisablesBackup() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.fiti.sense", appContext.packageName)
+        assertEquals("com.fiti.health.sensing", appContext.packageName)
         assertEquals(
             0,
             appContext.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP,
