@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 
-internal const val M0_SCREEN_TEXT = "FiTi Sense M0"
+internal const val M0_SCREEN_TEXT = "FiTi Health M0"
 internal const val M0_BACKGROUND_HEX = 0xFF000000L
 internal const val M0_TEXT_HEX = 0xFFF5F5F7L
 
