@@ -162,7 +162,7 @@ Haptics use **Jetpack Compose's built-in APIs only** — `LocalHapticFeedback` a
 
 | Interaction | Screen | Compose API Constant | Underlying Platform Constant & Min API | Behavior on API 31–33 (Android 12–13) | Trigger Condition |
 | --- | --- | --- | --- | --- | --- |
-| Segmented selector step change | Daily check-in | `HapticFeedbackType.SegmentTick` | `HapticFeedbackConstants.SEGMENT_TICK` — **API level 34 (Android 14)** (`https://developer.android.com/reference/android/view/HapticFeedbackConstants`) | **`UNVERIFIED`:** Calling `HapticFeedbackType.SegmentTick` compiles and runs without crashing on `minSdk 31`, but whether Compose UI's `PlatformHapticFeedback` maps `SegmentTick` to a fallback constant or results in a silent no-op on API 31–33 is `UNVERIFIED` from `developer.android.com` docs alone and must be checked on API 31–33 hardware or Compose UI source in M1b. If silent on API 31–33, visual glide/selection still confirms input with zero functional loss. | Only when selected step index changes (tap or drag across boundary); never repeats if tapping the already-selected step |
+| Segmented selector step change | Daily check-in | `HapticFeedbackType.SegmentTick` | `HapticFeedbackConstants.SEGMENT_TICK` — **API level 34 (Android 14)** (`https://developer.android.com/reference/android/view/HapticFeedbackConstants`) | **Source-verified (untested on API 31–33 hardware):** `androidx.compose.ui:ui-android:1.13.0` (`PlatformHapticFeedback.android.kt`, lines 39 & 46) maps `SegmentTick` to `HapticFeedbackConstantsCompat.SEGMENT_TICK` and calls `ViewCompat.performHapticFeedback`. `androidx.core:core:1.19.0` (`ViewCompat.java`, lines 1515–1524; `HapticFeedbackConstantsCompat.java`, lines 235–241 & 326–335) maps `SEGMENT_TICK` to `CONTEXT_CLICK` when `Build.VERSION.SDK_INT < 34`, so API 31–33 receives `CONTEXT_CLICK` automatically without custom fallback code. | Only when selected step index changes (tap or drag across boundary); never repeats if tapping the already-selected step |
 
 **Explicitly silent (zero haptics):** Consent screen, Privacy Hub switches (disabled in M1) and navigation rows, disabled buttons, bottom tab bar switching, scrolling, and Audit Log.
 
@@ -202,7 +202,7 @@ Haptics use **Jetpack Compose's built-in APIs only** — `LocalHapticFeedback` a
   - `disabled`: Non-clickable; title and subtitle render in `inkDisabled` (`#F5F5F7` @ `48%`, `4.56:1` on `#1C1C1E`).
 - **Dimensions:** `minHeight = 56dp` (exceeds `48dp` minimum), horizontal padding `16dp`, vertical padding `12dp`. At high font scale (`>= 1.5x`), trailing value or control reflows below the text column (`8dp` vertical gap, start-aligned) to prevent text clipping.
 - **Semantics:**
-  - Navigational row: `Role.Button`, `onClickLabel = "Open <title>"`, `mergeDescendants = true` (e.g., `"Consent record, Draft, Button, Double tap to open Consent"`).
+  - Navigational row: `Role.Button`, `onClickLabel = "Open Consent"`, `mergeDescendants = true` (e.g., `"Consent record, Button, Double tap to open Consent"`).
   - Row containing a Switch: whole row acts as the toggleable surface (`Modifier.toggleable(value = ..., enabled = ..., role = Role.Switch, ...)`), merging label, subtitle, `ToggleableState`, and `disabled()` when inactive into one TalkBack focus stop.
 
 ### 6.4 Switch
@@ -220,7 +220,7 @@ Haptics use **Jetpack Compose's built-in APIs only** — `LocalHapticFeedback` a
 
 ### 6.5 Five-Step Segmented Selector
 
-- **Anatomy:** Horizontal container (`surfaceGrouped` `#1C1C1E`, `radiusContainer` `12dp`, `1dp` `borderControl` `#F5F5F7` @ `38%`) divided into 5 equal-width segments labeled `1`, `2`, `3`, `4`, `5`, separated by `Dp.Hairline` vertical ticks (`borderSubtle`, hidden adjacent to the active thumb). A single sliding `#F5F5F7` thumb (`radiusControl` `8dp`) highlights the selected step once chosen (starts unselected until tapped). Below the track (`8dp` gap), a start/end anchor row displays `1 Low` and `5 Feeling well / connected` (`caption`, `inkTertiary`).
+- **Anatomy:** Horizontal container (`surfaceGrouped` `#1C1C1E`, `radiusContainer` `12dp`, `1dp` `borderControl` `#F5F5F7` @ `38%`) divided into 5 equal-width segments labeled `1`, `2`, `3`, `4`, `5`, separated by `Dp.Hairline` vertical ticks (`borderSubtle`, hidden adjacent to the active thumb). A single sliding `#F5F5F7` thumb (`radiusControl` `8dp`) highlights the selected step once chosen (starts unselected until tapped). Below the track (`8dp` gap), a start/end anchor row displays `1 Not well` and `5 Well and connected` (`caption`, `inkTertiary`).
 - **States:**
   - `default` (Unselected): No active thumb; all 5 labels in `inkPrimary` (`bodyEmphasis`).
   - `default` (Selected step `n`): `#F5F5F7` thumb behind step `n` with `inkOnInverted` (`#000000`) label; remaining steps in `inkSecondary` (`#F5F5F7` @ `72%`).
@@ -229,9 +229,9 @@ Haptics use **Jetpack Compose's built-in APIs only** — `LocalHapticFeedback` a
   - `disabled`: Container border remains `1dp` `borderControl` (`38%`), all labels in `inkDisabled` (`48%`), thumb (if any) in `inkDisabled` (`48%`).
 - **Dimensions:** Track outer height `minHeight = 56dp` (`4dp` inner padding around `48dp`-tall segments); on a `360dp` screen with `16dp` outer margins (`328dp` track width), each segment is `~64dp x 48dp`, exceeding `48dp x 48dp` minimum touch targets.
 - **Semantics:** Outer container uses `Modifier.semantics { selectableGroup() }`. Each segment uses `Modifier.selectable(selected = ..., role = Role.RadioButton)` with `contentDescription`:
-  - Step 1: `"1 of 5, Low"`
+  - Step 1: `"1 of 5, Not well"`
   - Steps 2–4: `"$n of 5"`
-  - Step 5: `"5 of 5, Feeling well and connected"`
+  - Step 5: `"5 of 5, Well and connected"`
 
 ### 6.6 Disabled Button (and Enabled Primary Button Contrast Baseline)
 
@@ -319,7 +319,7 @@ Target baseline viewport: `360dp x 800dp` portrait (`16dp` outer margins). App l
 |                                          |
 | Study                                    |  <- sectionHeader
 | +--------------------------------------+ |
-| | Consent record              Draft  > | |  <- Navigational row -> opens Consent
+| | Consent record                     > | |  <- Navigational row (chevron only) -> Consent
 | +--------------------------------------+ |
 |                                          |
 | Controls                                 |  <- sectionHeader
@@ -351,7 +351,7 @@ Target baseline viewport: `360dp x 800dp` portrait (`16dp` outer margins). App l
 | | +------+------+------+------+------+ | |  <- Five-step segmented selector
 | | |  1   |  2   |[ 3 ] |  4   |  5   | | |     ([ 3 ] = #F5F5F7 8dp thumb, #000000
 | | +------+------+------+------+------+ | |      text; Tactile Detent Glide + SegmentTick)
-| | 1 Low       5 Feeling well / connected| |  <- caption (14sp, #F5F5F7 @ 56%)
+| | 1 Not well        5 Well and connected| |  <- caption (14sp, #F5F5F7 @ 56%)
 | +--------------------------------------+ |
 |                                          |
 | +--------------------------------------+ |
@@ -420,7 +420,7 @@ Target baseline viewport: `360dp x 800dp` portrait (`16dp` outer margins). App l
 - **Row 3 title / subtitle:** `Activity` / `Not available yet`
 - **Row 4 title / subtitle:** `Interaction` / `Not available yet`
 - **Section header 2:** `Study`
-- **Row 5 title / value:** `Consent record` / `Draft`
+- **Row 5 title:** `Consent record` (chevron only; no trailing static status label)
 - **Section header 3:** `Controls`
 - **Disabled button 1:** `Pause collection`
 - **Disabled button 2:** `Delete local data`
@@ -430,7 +430,7 @@ Target baseline viewport: `360dp x 800dp` portrait (`16dp` outer margins). App l
 - **Section header:** `Today`
 - **Prompt *(placeholder pending NGO/clinician input)*:** `How are you feeling today?`
 - **Segmented selector steps:** `1`, `2`, `3`, `4`, `5`
-- **Anchor captions *(placeholder pending NGO/clinician input; 5 = feeling well/connected)*:** `1 Low` (start) and `5 Feeling well / connected` (end)
+- **Anchor captions *(placeholder pending NGO/clinician input; 5 = well and connected)*:** `1 Not well` (start) and `5 Well and connected` (end)
 - **Disabled button:** `Save check-in`
 - **Helper caption:** `Saving is not available yet.`
 
@@ -457,7 +457,7 @@ Every PR in M1b and later UI milestones must pass all 9 checks before merge:
 - [ ] **No decorative animation:** Zero entrance cascades, idle pulses, shimmer placeholders, or bouncy spring overshoots (`dampingRatio < 1.0f`).
 - [ ] **No marketing copy:** Zero exclamation marks, zero hype adjectives, zero unproven privacy/security promises.
 - [ ] **Nothing centered by default:** Screen titles, section headers, list rows, button labels, empty states, and tab labels are start-aligned.
-- [ ] **No color or dimension literals outside the theme file:** Zero inline `Color(0x...)`, `.dp`, or `.sp` literals in UI composables outside the dedicated theme/tokens file (verifiable via `grep` across `app/src/main/java/...`).
+- [ ] **No color or dimension literals outside the theme file:** Zero inline `Color(0x...)`, `.dp`, or `.sp` literals in UI composables outside the dedicated theme/tokens file except `0.dp` and `Dp.Hairline` (enforced via Gradle guard across `app/src/main/java/...`).
 - [ ] **No static row or label stating a fact the app does not read at runtime:** Any displayed status value or factual runtime claim must come from an actual runtime query or state source rather than hardcoded copy.
 
 ---
@@ -500,7 +500,7 @@ Thresholds per Android accessibility guidance (`https://developer.android.com/gu
 - **No fixed text heights:** Every row, button, segmented track, and bottom tab bar uses `heightIn(min = ...)` and `wrapContentHeight()` rather than fixed `height(...)`.
 - **Large-title header:** `32sp` scales cleanly (including Android 14+ non-linear font scaling) and wraps to up to 2 lines with zero ellipsis, scrolling smoothly with content.
 - **List rows:** When `LocalDensity.current.fontScale >= 1.5f`, rows with trailing text or a Switch stack vertically (title + subtitle on top, trailing value or Switch `8dp` below, start-aligned) so neither label nor value truncates.
-- **Five-step segmented selector:** Single-digit labels (`1`–`5`) scale inside `~64dp`-wide columns without wrapping; the anchor caption row (`1 Low` / `5 Feeling well / connected`) stacks onto two start-aligned lines when `fontScale >= 1.5f` so the two labels never collide or clip.
+- **Five-step segmented selector:** Single-digit labels (`1`–`5`) scale inside `~64dp`-wide columns without wrapping; the anchor caption row (`1 Not well` / `5 Well and connected`) stacks onto two start-aligned lines when `fontScale >= 1.5f` so the two labels never collide or clip.
 - **Bottom tab bar:** Uses 3 short labels (`Privacy`, `Check-in`, `Audit`), `heightIn(min = 56.dp)`, `4dp` horizontal padding when `fontScale >= 1.5f`, and allows wrapping to `maxLines = 2` so no label truncates at `200%` on a `360dp` screen.
 
 ### 10.3 TalkBack Reading Order
@@ -520,7 +520,7 @@ All screens follow strict top-to-bottom, start-to-end traversal (`isTraversalGro
    5. `"Activity, Not available yet, Switch, Off, Disabled"`
    6. `"Interaction, Not available yet, Switch, Off, Disabled"`
    7. `"Study, Heading"`
-   8. `"Consent record, Draft, Button, Double tap to open Consent"`
+   8. `"Consent record, Button, Double tap to open Consent"`
    9. `"Controls, Heading"`
    10. `"Pause collection, Button, Disabled"`
    11. `"Delete local data, Button, Disabled"`
@@ -529,7 +529,7 @@ All screens follow strict top-to-bottom, start-to-end traversal (`isTraversalGro
    1. `"Check-in, Heading"`
    2. `"Today, Heading"`
    3. `"How are you feeling today?"`
-   4. Segmented selector group: `"1 of 5, Low, Radio button"` → `"2 of 5, Radio button"` → `"3 of 5, Radio button"` → `"4 of 5, Radio button"` → `"5 of 5, Feeling well and connected, Radio button"` (with `", Selected"` on active item)
+   4. Segmented selector group: `"1 of 5, Not well, Radio button"` → `"2 of 5, Radio button"` → `"3 of 5, Radio button"` → `"4 of 5, Radio button"` → `"5 of 5, Well and connected, Radio button"` (with `", Selected"` on active item)
    5. `"Save check-in, Button, Disabled"`
    6. `"Saving is not available yet."`
    7. Bottom Tab Bar group: `"Privacy, Tab"` → `"Check-in, Tab, Selected"` → `"Audit, Tab"`

@@ -2,9 +2,11 @@ import com.android.build.api.artifact.SingleArtifact
 import javax.xml.parsers.DocumentBuilderFactory
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
+import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -31,7 +33,7 @@ android {
         minSdk = 31
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0-m0"
+        versionName = "0.1.0-m1b"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -66,8 +68,13 @@ dependencies {
 
     testImplementation(libs.junit)
 
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+
+    debugImplementation(platform(libs.androidx.compose.bom))
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
 abstract class VerifyNoInternetPermissionTask : DefaultTask() {
@@ -211,6 +218,139 @@ abstract class VerifyM0ManifestRulesTask : DefaultTask() {
     }
 }
 
+abstract class VerifyDesignSystemGuardsTask : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sourceDir: DirectoryProperty
+
+    @get:Input
+    abstract val allowedThemeRelativePath: Property<String>
+
+    @TaskAction
+    fun verify() {
+        val root = sourceDir.get().asFile
+        val themeRelPath = allowedThemeRelativePath.get()
+        val violations = mutableListOf<String>()
+
+        val colorLiteralRegex = Regex("""\bColor\s*\(\s*0[xX][0-9a-fA-F_]+""")
+        val dpLiteralRegex = Regex("""(?<![A-Za-z0-9_])(-?\d+(?:\.\d+)?|\(-?\d+(?:\.\d+)?\))\.dp\b""")
+        val spLiteralRegex = Regex("""(?<![A-Za-z0-9_])(-?\d+(?:\.\d+)?|\(-?\d+(?:\.\d+)?\))\.sp\b""")
+        val zeroDpRegex = Regex("""^\(?0(?:\.0+)?\)?\.dp$""")
+        val forbiddenApis = listOf(
+            "Brush gradient" to Regex("""\bBrush\s*\.\s*(linear|radial|sweep|horizontal|vertical)Gradient\b"""),
+            "Modifier.blur" to Regex("""\.\s*blur\s*\("""),
+            "Modifier.shadow" to Regex("""\.\s*shadow\s*\("""),
+            "elevation API" to Regex("""\b(shadowElevation|tonalElevation|elevation)\b"""),
+        )
+
+        root.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .sortedBy { it.path }
+            .forEach { file ->
+                val relPath = file.relativeTo(root).invariantSeparatorsPath
+                val isThemeFile = relPath == themeRelPath
+                val strippedLines = stripKotlinCommentsPreservingLines(file.readText())
+
+                strippedLines.forEachIndexed { index, line ->
+                    val lineNumber = index + 1
+
+                    for ((label, regex) in forbiddenApis) {
+                        val match = regex.find(line)
+                        if (match != null) {
+                            violations += "$relPath:$lineNumber: forbidden $label ('${match.value}')"
+                        }
+                    }
+
+                    if (!isThemeFile) {
+                        colorLiteralRegex.findAll(line).forEach { match ->
+                            violations += "$relPath:$lineNumber: color literal outside theme file ('${match.value}')"
+                        }
+                        dpLiteralRegex.findAll(line).forEach { match ->
+                            if (!zeroDpRegex.matches(match.value)) {
+                                violations += "$relPath:$lineNumber: .dp literal outside theme file ('${match.value}')"
+                            }
+                        }
+                        spLiteralRegex.findAll(line).forEach { match ->
+                            violations += "$relPath:$lineNumber: .sp literal outside theme file ('${match.value}')"
+                        }
+                    }
+                }
+            }
+
+        if (violations.isNotEmpty()) {
+            throw GradleException(
+                "Design system guard failed (R-008) with ${violations.size} violation(s):\n" +
+                    violations.joinToString("\n") { "  - $it" }
+            )
+        }
+
+        logger.lifecycle(
+            "Design system guard passed (R-008): zero unauthorized color/dimension literals or " +
+                "gradient/blur/shadow/elevation APIs in ${root.path}"
+        )
+    }
+
+    private fun stripKotlinCommentsPreservingLines(source: String): List<String> {
+        val out = StringBuilder(source.length)
+        var i = 0
+        var inBlockComment = false
+        var inString = false
+        while (i < source.length) {
+            val c = source[i]
+            val next = if (i + 1 < source.length) source[i + 1] else '\u0000'
+            when {
+                inBlockComment -> {
+                    if (c == '*' && next == '/') {
+                        inBlockComment = false
+                        i += 2
+                    } else {
+                        if (c == '\n') out.append('\n')
+                        i++
+                    }
+                }
+                inString -> {
+                    out.append(c)
+                    if (c == '\\' && i + 1 < source.length) {
+                        out.append(next)
+                        i += 2
+                    } else {
+                        if (c == '"') inString = false
+                        i++
+                    }
+                }
+                c == '/' && next == '/' -> {
+                    while (i < source.length && source[i] != '\n') i++
+                }
+                c == '/' && next == '*' -> {
+                    inBlockComment = true
+                    i += 2
+                }
+                c == '"' -> {
+                    inString = true
+                    out.append(c)
+                    i++
+                }
+                else -> {
+                    out.append(c)
+                    i++
+                }
+            }
+        }
+        return out.toString().lines()
+    }
+}
+
+val designSystemGuard = tasks.register<VerifyDesignSystemGuardsTask>("verifyDesignSystemGuards") {
+    group = "verification"
+    description = "Fails the build on color/.dp/.sp literals outside FiTiTheme.kt (except 0.dp/Dp.Hairline) or gradient/blur/shadow/elevation APIs (R-008)."
+    sourceDir.set(layout.projectDirectory.dir("src/main/java"))
+    allowedThemeRelativePath.set("com/fiti/health/sensing/ui/theme/FiTiTheme.kt")
+}
+
+tasks.named("check").configure {
+    dependsOn(designSystemGuard)
+}
+
 androidComponents.onVariants { variant ->
     val variantCap = variant.name.replaceFirstChar { it.uppercaseChar() }
 
@@ -226,7 +366,7 @@ androidComponents.onVariants { variant ->
         "verify${variantCap}M0ManifestRules"
     ) {
         group = "verification"
-        description = "Verifies allowBackup=false and that only the androidx.core signature-level self-permission is present in the ${variant.name} merged manifest (R-001, R-003)."
+        description = "Verifies allowBackup=false and that only the androidx.core signature-level self-permission is present in the ${variant.name} merged manifest (R-001, R-003, R-006)."
         mergedManifest.set(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
         allowedSelfPermission.set(
             variant.applicationId.map { "$it.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" }
@@ -235,7 +375,7 @@ androidComponents.onVariants { variant ->
     }
 
     tasks.matching { it.name == "assemble$variantCap" }.configureEach {
-        dependsOn(noInternetGuard, m0ManifestCheck)
+        dependsOn(noInternetGuard, m0ManifestCheck, designSystemGuard)
     }
     tasks.named("check").configure {
         dependsOn(noInternetGuard, m0ManifestCheck)
