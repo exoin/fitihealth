@@ -10,3 +10,14 @@
 .cxx/
 *.jks
 *.keystore
+
+# Web / Sandbox environment files
+node_modules/
+bun.lock*
+package.json
+package-lock.json
+index.html
+metadata.json
+tsconfig.json
+vite.config.ts
+
