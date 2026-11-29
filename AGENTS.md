@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Mandatory engineering rules for all agents working on FiTi Sense:
+Mandatory engineering rules for all agents working on FiTi Health:
 
 1. **Scope discipline:** Implement only the current milestone. Do not add features, modules, or scaffolding for future milestones.
 2. **Evidence and citations:** Cite an official source (such as `developer.android.com`, `kotlinlang.org`, or `docs.gradle.org`) for every Android API used. Mark any unsourced or unverified claim as `UNVERIFIED`.

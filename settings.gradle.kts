@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FiTiSense"
+rootProject.name = "FiTiHealth"
 include(":app")
