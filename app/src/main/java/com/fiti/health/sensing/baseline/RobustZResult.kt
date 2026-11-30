@@ -24,7 +24,8 @@ enum class InvalidInputReason {
 sealed interface RobustZResult {
 
     /**
-     * Standard signed robust Z-score computed with non-zero scaled MAD (`scaledMad > zeroEpsilon`).
+     * Standard signed robust Z-score computed with non-zero scaled MAD
+     * (`scaledMad > tolerance`, where `tolerance = config.zeroEpsilon * max(1.0, abs(median))`).
      */
     data class Computed(
         val median: Double,
@@ -36,8 +37,9 @@ sealed interface RobustZResult {
     ) : RobustZResult
 
     /**
-     * Zero-dispersion baseline (`scaledMad <= zeroEpsilon`) where today's observation matches the
-     * baseline median within `zeroEpsilon`. Unambiguously represents zero deviation (`robustZ = 0.0`).
+     * Zero-dispersion baseline (`scaledMad <= tolerance`) where today's observation matches the
+     * baseline median within `tolerance = config.zeroEpsilon * max(1.0, abs(median))`.
+     * Unambiguously represents zero deviation (`robustZ = 0.0`).
      */
     data class ZeroDispersionAtMedian(
         val median: Double,
@@ -48,9 +50,10 @@ sealed interface RobustZResult {
     }
 
     /**
-     * Zero-dispersion baseline (`scaledMad <= zeroEpsilon`) where today's observation departs from
-     * the constant baseline median (`abs(delta) > zeroEpsilon`). Preserves the signed [delta] without
-     * fabricating a MeanAD-based or infinite Z-score.
+     * Zero-dispersion baseline (`scaledMad <= tolerance`) where today's observation departs from
+     * the constant baseline median (`abs(delta) > tolerance`, where
+     * `tolerance = config.zeroEpsilon * max(1.0, abs(median))`). Preserves the signed [delta]
+     * without fabricating a MeanAD-based or infinite Z-score.
      */
     data class ZeroDispersionDeviation(
         val median: Double,

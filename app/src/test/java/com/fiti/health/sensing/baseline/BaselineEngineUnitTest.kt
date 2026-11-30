@@ -1,6 +1,10 @@
 package com.fiti.health.sensing.baseline
 
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.nextUp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -345,5 +349,87 @@ class BaselineEngineUnitTest {
         val result = evaluateForDay(dailyMap, targetDay)
 
         assertEquals(RobustZResult.InvalidInput(InvalidInputReason.OBSERVED_NULL), result)
+    }
+
+    @Test
+    fun scaleAwareTolerance_oneUlpDustAt3e5_classifiedAsZeroDispersionAtAndAwayFromMedian() {
+        val base = 3.0e5
+        val oneUlpAbove = base.nextUp()
+        // 8 entries around 3.0e5 differing only by 1 ULP (~5.82e-11).
+        val oneUlpBaseline = listOf(
+            base, base, base, base,
+            oneUlpAbove, oneUlpAbove, oneUlpAbove, oneUlpAbove,
+        )
+
+        val atMedian = evaluateRobustZ(baselineHistory = oneUlpBaseline, observed = base)
+        assertFalse("1-ULP dust at median must not return Computed", atMedian is RobustZResult.Computed)
+        assertTrue("Expected ZeroDispersionAtMedian, got $atMedian", atMedian is RobustZResult.ZeroDispersionAtMedian)
+        assertEquals(0.0, atMedian.robustZOrNull()!!, 1e-12)
+
+        val awayFromMedian = evaluateRobustZ(baselineHistory = oneUlpBaseline, observed = base + 10.0)
+        assertFalse("1-ULP dust away from median must not return Computed", awayFromMedian is RobustZResult.Computed)
+        assertTrue("Expected ZeroDispersionDeviation, got $awayFromMedian", awayFromMedian is RobustZResult.ZeroDispersionDeviation)
+        val deviation = awayFromMedian as RobustZResult.ZeroDispersionDeviation
+        assertEquals(base, deviation.median, 1e-9)
+        assertEquals(10.0, deviation.delta, 1e-9)
+        assertNull(awayFromMedian.robustZOrNull())
+    }
+
+    @Test
+    fun scaleAwareTolerance_genuineSpreadAt3e5_stillComputesExactRobustZ() {
+        // Genuine spread at magnitude ~3.0e5 (entries differing by 1.0 or more):
+        // median = 300_005.0, absDevs = [1, 1, 3, 3, 4, 4, 5, 5], MAD = 3.5, scaledMad = 5.1891.
+        val baseline = listOf(
+            300_000.0, 300_001.0, 300_002.0, 300_004.0,
+            300_006.0, 300_008.0, 300_009.0, 300_010.0,
+        )
+
+        val result = evaluateRobustZ(baselineHistory = baseline, observed = 300_020.0)
+
+        assertTrue("Expected Computed for genuine spread at 3.0e5, got $result", result is RobustZResult.Computed)
+        val computed = result as RobustZResult.Computed
+        assertEquals(300_005.0, computed.median, 1e-9)
+        assertEquals(3.5, computed.mad, 1e-9)
+        assertEquals(5.1891, computed.scaledMad, 1e-9)
+        assertEquals(15.0, computed.delta, 1e-9)
+        assertEquals(2.890674683471, computed.robustZ, 1e-9)
+        assertEquals(8, computed.validSampleCount)
+    }
+
+    @Test
+    fun scaleAwareTolerance_explicitlyShowsOldAbsoluteRuleMisclassifiedOneUlpDustAt3e5() {
+        val config = BaselineConfig()
+        val base = 3.0e5
+        val oneUlpAbove = base.nextUp()
+        val oneUlpBaseline = listOf(
+            base, base, base, base,
+            oneUlpAbove, oneUlpAbove, oneUlpAbove, oneUlpAbove,
+        )
+        val sorted = oneUlpBaseline.sorted()
+        val median = computeMedianOfSorted(sorted)
+        val absDevs = sorted.map { abs(it - median) }.sorted()
+        val mad = computeMedianOfSorted(absDevs)
+        val scaledMad = config.consistencyConstant * mad
+
+        // Old absolute rule: scaledMad (~4.315e-11) > config.zeroEpsilon (1e-12), so it failed
+        // to detect zero dispersion and would emit a spurious Z (~2.32e11) for delta = 10.0.
+        val oldAbsoluteIsZeroDispersion = scaledMad <= config.zeroEpsilon
+        assertFalse(
+            "Old absolute epsilon (1e-12) misclassified 1-ULP dust at 3.0e5 as non-zero dispersion (scaledMad=$scaledMad)",
+            oldAbsoluteIsZeroDispersion,
+        )
+        val spuriousOldZ = (base + 10.0 - median) / scaledMad
+        assertTrue("Spurious Z under old rule exceeded 1e11, was $spuriousOldZ", spuriousOldZ > 1e11)
+
+        // New scale-aware rule: tolerance = zeroEpsilon * max(1.0, abs(median)) = 3.0e-7.
+        val scaleAwareTolerance = config.zeroEpsilon * max(1.0, abs(median))
+        assertTrue(
+            "Scale-aware tolerance ($scaleAwareTolerance) must classify scaledMad ($scaledMad) as zero dispersion",
+            scaledMad <= scaleAwareTolerance,
+        )
+
+        // Confirm the live engine uses the scale-aware rule and does not return Computed.
+        val liveResult = evaluateRobustZ(baselineHistory = oneUlpBaseline, observed = base + 10.0, config = config)
+        assertTrue("Expected ZeroDispersionDeviation, got $liveResult", liveResult is RobustZResult.ZeroDispersionDeviation)
     }
 }

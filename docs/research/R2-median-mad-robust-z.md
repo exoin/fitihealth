@@ -190,11 +190,13 @@ Binary IEEE-754 `Double` cannot represent many simple decimals exactly (e.g., `0
 - In IEEE-754 `Double`, `median = 0.30000000000000004`, `MAD = 2.7755575615628914e-17`, and `1.4826 * MAD = 4.1150416407731425e-17`.
 - Without an epsilon guard, evaluating `x_t = 0.5` would pass `scaledMad == 0.0` and silently return `robustZ = 4.860218132869818e15` (`~4.86 × 10^15`) [`DERIVED-MATH`].
 
-**Recommended M3 epsilon rule:**
-- Define `const val ZERO_EPSILON: Double = 1e-12`.
-- Treat `scaledMad <= ZERO_EPSILON` as zero dispersion (`MAD == 0`).
-- Inside zero-dispersion handling, treat `abs(delta) <= ZERO_EPSILON` as `x_t == median` (`ZeroDispersionAtMedian`), and `abs(delta) > ZERO_EPSILON` as `ZeroDispersionDeviation`.
-- **Rationale:** `1e-12` sits ~4.5 orders of magnitude above IEEE-754 `Double` machine epsilon (`2.220446049250313e-16`), eliminating binary rounding dust on human-scale sensing metrics (counts, hours, seconds, ratios in `[1e-6, 1e9]`) while preserving discrimination for real sub-millisecond or micro-ratio variations. Caveat: features scaled below `1e-11` are outside the intended dynamic range of this epsilon [`DERIVED-MATH` / `UNVERIFIED` as a universal scale bound; appropriate for FiTi Health daily features].
+**Recommended M3.1 magnitude-scaled tolerance rule (`DERIVED-MATH`):**
+- Keep `const val ZERO_EPSILON: Double = 1e-12` as the base tolerance factor.
+- Compute the magnitude-scaled tolerance:
+  $$\text{tolerance} = \text{zeroEpsilon} \times \max(1.0, |\text{median}|)$$
+- Treat `scaledMad <= tolerance` as zero dispersion (`MAD == 0`).
+- Inside zero-dispersion handling, treat `abs(delta) <= tolerance` as `x_t == median` (`ZeroDispersionAtMedian`), and `abs(delta) > tolerance` as `ZeroDispersionDeviation`.
+- **Rationale (`DERIVED-MATH`):** An unscaled absolute `1e-12` fails well before `1e9`: in IEEE-754 `Double`, one unit in the last place (`ulp`) near `1e4` is already `1.8189894035458565e-12 > 1e-12`, and near `3.0e5` is `5.820766091346741e-11`, so an 8-day constant baseline whose entries differ only by `1 ulp` (`4` copies of `3.0e5` and `4` copies of `3.0e5.nextUp()`) yields `scaledMad = 4.314933903515339e-11 > 1e-12` and would falsely emit a spurious `robustZ ≈ 2.32 × 10^11` under an absolute `1e-12` cutoff. Scaling by `max(1.0, abs(median))` keeps the `1e-12` floor for `|median| <= 1.0` while scaling proportionally to `|median|` (~4.5 orders of magnitude above `ulp(median)`) for arbitrarily large finite magnitudes, without masking genuine real-unit spread (e.g., `±1.0` at `3.0e5` has `scaledMad = 5.1891 >> 3.0e-7`) [`DERIVED-MATH`].
 
 ### 6.2 Handling Non-Finite Inputs (`NaN`, `+Infinity`, `-Infinity`) and Overflow
 
@@ -434,3 +436,9 @@ All tests below run purely on the JVM (`./gradlew :app:testDebugUnitTest`), with
 5. **Huber, P. J. (1981):** *Robust Statistics*. John Wiley & Sons, New York (2nd ed. with E. M. Ronchetti, 2009, https://doi.org/10.1002/9780470434697). Foundational treatment of breakdown points (`0%` for mean/SD/MeanAD vs `50%` for median/MAD) and robust scale estimation [`SOURCE-VERIFIED`].
 6. **R Core Team, `stats::mad` Manual:** https://stat.ethz.ch/R-manual/R-devel/library/stats/html/mad.html. Official reference confirming `constant = 1.4826`, default arithmetic-midpoint even median (`low = FALSE, high = FALSE`), and `na.rm` omission behavior [`SOURCE-VERIFIED`].
 7. **IBM Documentation — Cognos Analytics (*Modified z-score*):** https://www.ibm.com/docs/en/cognos-analytics. Reference documenting the rejected `1.253314 * MeanAD` fallback when `MAD = 0` [`SOURCE-VERIFIED`].
+
+---
+
+## 10. Change Log
+
+- **2026-11-30 (M3.1):** Corrected Section 6.1 to replace the erroneous absolute-`1e-12` claim ("covers magnitudes up to `1e9`"; `ulp(1e4) ≈ 1.82e-12 > 1e-12`) with the magnitude-scaled tolerance rule `tolerance = zeroEpsilon * max(1.0, abs(median))`, tagged `DERIVED-MATH`.

@@ -7,8 +7,9 @@ package com.fiti.health.sensing.baseline
  * - [windowDays] = `14`: preceding calendar days `[t - 14 .. t - 1]` (strictly excluding day `t`).
  * - [minValidSamples] = `7`: minimum finite baseline samples required (`docs/plan.md` M3; UNVERIFIED as a clinical optimum).
  * - [consistencyConstant] = `1.4826`: standard asymptotic normal scale factor for MAD (R2 Section 2.3).
- * - [zeroEpsilon] = `1e-12`: IEEE-754 zero-dispersion threshold preventing binary rounding dust from
- *   producing extreme finite Z-scores (R2 Section 6.1).
+ * - [zeroEpsilon] = `1e-12`: base IEEE-754 zero-dispersion tolerance factor, scaled by
+ *   `max(1.0, abs(median))` so binary rounding dust at large magnitudes does not produce
+ *   spurious extreme Z-scores (R2 Section 6.1).
  *
  * Official Kotlin API source: https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/require.html
  */

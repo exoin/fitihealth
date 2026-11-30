@@ -20,6 +20,8 @@
 | R-014 | personal baseline engine computes signed median/MAD robust Z-scores with `1.4826` consistency constant, explicit zero-dispersion handling at `MAD <= 1e-12` (`ZeroDispersionAtMedian` -> `0.0`; `ZeroDispersionDeviation` -> `null` + signed `delta`), `n < 7` insufficient-baseline guard, strict `[t - 14 .. t - 1]` self-exclusion and technical-silence omission without zero-imputation, and non-finite/overflow safety | M3 | JVM tests (`BaselineEngineUnitTest`, `DailyBaselineEvaluatorUnitTest`) | passing |
 | R-015 | daily `data_completeness` (integer and finite-validated feature-map overloads) and companion `window_completeness` return deterministic values strictly in `[0.0, 1.0]` with `expected <= 0` / empty-set guarded to `0.0` (never `NaN`) and out-of-bounds clamping | M3 | JVM tests (`DataCompletenessUnitTest`, `DailyBaselineEvaluatorUnitTest`) | passing |
 | R-016 | M3 baseline engine (`com.fiti.health.sensing.baseline`) is 100% pure Kotlin (`kotlin.*` only; zero Android/Room/SQLCipher imports) and adds zero dependencies, plugins, or permissions | M3 | pure-Kotlin import check (`grep`); manifest & design guards (`:app:verifyDebugM0ManifestRules`, `:app:verifyDebugNoInternetPermission`, `:app:verifyReleaseM0ManifestRules`, `:app:verifyReleaseNoInternetPermission`, `:app:verifyDesignSystemGuards`) | passing |
+| R-017 | zero-dispersion detection uses a magnitude-scaled tolerance (`tolerance = config.zeroEpsilon * max(1.0, abs(median))`) | M3.1 | JVM tests (`BaselineEngineUnitTest`) | passing |
+| R-018 | retention keeps `windowDays + 1` epoch days (`[t - windowDays .. t]`) so the full baseline window is available | M3.1 | JVM tests (`RetentionPolicyUnitTest`, `RetentionBaselineAlignmentUnitTest`) | passing |
 
 ## Research claims
 

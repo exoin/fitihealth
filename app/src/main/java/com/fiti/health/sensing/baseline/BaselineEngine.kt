@@ -1,6 +1,7 @@
 package com.fiti.health.sensing.baseline
 
 import kotlin.math.abs
+import kotlin.math.max
 
 /**
  * Pure-Kotlin median/MAD personal baseline engine implementing
@@ -9,12 +10,15 @@ import kotlin.math.abs
  * Scope & safety guarantees:
  * - Zero Android/Room/SQLCipher dependencies (`kotlin.*` only).
  * - Never zero-imputes missing (`null`) or non-finite baseline entries.
+ * - Uses magnitude-scaled zero-dispersion tolerance `config.zeroEpsilon * max(1.0, abs(median))`
+ *   (R2 Section 6.1).
  * - Never returns `NaN` or `±Infinity`.
  * - Contains no clinical or distress-detection thresholds (`docs/plan.md` Section 4.6).
  *
  * Official Kotlin sources:
  * - https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/is-finite.html
  * - https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.math/abs.html
+ * - https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.math/max.html
  * - https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/sorted.html
  */
 
@@ -76,8 +80,13 @@ fun evaluateRobustZ(
     val normalizedMedian = normalizeSignedZero(median)
     val normalizedObserved = normalizeSignedZero(observed)
 
-    if (scaledMad <= config.zeroEpsilon) {
-        return if (abs(delta) <= config.zeroEpsilon) {
+    val tolerance = config.zeroEpsilon * max(1.0, abs(median))
+    if (!tolerance.isFinite()) {
+        return RobustZResult.InvalidInput(InvalidInputReason.NUMERIC_OVERFLOW)
+    }
+
+    if (scaledMad <= tolerance) {
+        return if (abs(delta) <= tolerance) {
             RobustZResult.ZeroDispersionAtMedian(
                 median = normalizedMedian,
                 observed = normalizedObserved,
