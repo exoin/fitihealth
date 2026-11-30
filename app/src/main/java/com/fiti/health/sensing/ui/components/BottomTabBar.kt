@@ -9,8 +9,9 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -30,6 +31,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import com.fiti.health.sensing.ui.navigation.AppTab
 import com.fiti.health.sensing.ui.theme.FiTiBorders
 import com.fiti.health.sensing.ui.theme.FiTiColors
@@ -49,8 +51,12 @@ fun BottomTabBar(
     modifier: Modifier = Modifier,
 ) {
     val reducedMotion = LocalReducedMotion.current
-    val isHighFontScale = LocalDensity.current.fontScale >= FiTiDimensions.fontScaleReflowThreshold
+    val density = LocalDensity.current
+    val isHighFontScale = density.fontScale >= FiTiDimensions.fontScaleReflowThreshold
     val tabHorizontalPadding = if (isHighFontScale) FiTiSpacing.space1 else FiTiSpacing.space4
+    val topDividerHeight = with(density) {
+        if (FiTiBorders.structural == Dp.Hairline) 1.toDp() else FiTiBorders.structural
+    }
 
     Column(
         modifier = modifier
@@ -61,13 +67,14 @@ fun BottomTabBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(FiTiBorders.structural)
+                .height(topDividerHeight)
                 .background(FiTiColors.borderSubtle),
         )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .height(IntrinsicSize.Min)
                 .heightIn(min = FiTiDimensions.tabBarMinHeight)
                 .selectableGroup()
                 .semantics { isTraversalGroup = true },
@@ -95,9 +102,10 @@ fun BottomTabBar(
                     FiTiTypography.tabLabel.copy(color = FiTiColors.inkSecondary)
                 }
 
-                Column(
+                Box(
                     modifier = Modifier
                         .weight(1f)
+                        .fillMaxHeight()
                         .heightIn(min = FiTiDimensions.tabBarMinHeight)
                         .background(overlayColor)
                         .border(
@@ -114,23 +122,24 @@ fun BottomTabBar(
                             onClick = { onSelectTab(tab) },
                         )
                         .padding(horizontal = tabHorizontalPadding),
-                    horizontalAlignment = Alignment.Start,
                 ) {
                     Box(
                         modifier = Modifier
+                            .align(Alignment.TopStart)
                             .width(FiTiDimensions.tabIndicatorWidth)
                             .height(FiTiDimensions.tabIndicatorHeight)
                             .background(
                                 if (isSelected) FiTiColors.inkPrimary else FiTiColors.transparent,
                             ),
                     )
-                    Spacer(modifier = Modifier.height(FiTiDimensions.tabVerticalPadding))
                     BasicText(
                         text = tab.label,
                         style = textStyle,
                         maxLines = 2,
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(vertical = FiTiDimensions.tabVerticalPadding),
                     )
-                    Spacer(modifier = Modifier.height(FiTiDimensions.tabVerticalPadding))
                 }
             }
         }

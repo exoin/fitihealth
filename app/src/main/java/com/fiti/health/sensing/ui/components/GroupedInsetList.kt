@@ -14,9 +14,11 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.fiti.health.sensing.ui.theme.FiTiBorders
 import com.fiti.health.sensing.ui.theme.FiTiColors
@@ -79,11 +81,14 @@ fun SectionHeaderText(
 fun InsetDivider(
     modifier: Modifier = Modifier,
 ) {
+    val dividerHeight = with(LocalDensity.current) {
+        if (FiTiBorders.structural == Dp.Hairline) 1.toDp() else FiTiBorders.structural
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(start = FiTiSpacing.space4, end = 0.dp)
-            .height(FiTiBorders.structural)
+            .height(dividerHeight)
             .background(FiTiColors.borderSubtle),
     )
 }
