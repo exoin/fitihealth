@@ -2,10 +2,20 @@
 
 ## 1. Phone State
 ```
-adb: no devices/emulators found
-```
+List of devices attached
+adb-RFCRC1V7QSP-1Yd0zW._adb-tls-connect._tcp device product:c1sxxx model:SM_N981B device:c1s transport_id:2
 
-*Note: Restarted ADB successfully but device was disconnected/unreachable. Device facts step failed to connect to SM-N981B.*
+---
+SM-N981B
+---
+13
+---
+33
+---
+arm64-v8a,armeabi-v7a,armeabi
+---
+  mWakefulness=Awake
+```
 
 ## 2. Repo State
 ```
@@ -25,19 +35,7 @@ m0-pass
 ```
 
 ## 3. Stale Files
-`git ls-files | grep 'com/fiti/sense'`
-```
-app/src/main/java/com/fiti/sense/MainActivity.kt
-app/src/test/java/com/fiti/sense/AppShellUnitTest.kt
-```
-
-`grep -rn "com.fiti.sense" app --include=*.kt --include=*.xml --include=*.kts`
-```
-app/build/test-results/testDebugUnitTest/TEST-com.fiti.sense.AppShellUnitTest.xml:2:<testsuite name="com.fiti.sense.AppShellUnitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-30T12:40:06.292Z" hostname="fmeso-Lat" time="0.001">
-app/build/test-results/testDebugUnitTest/TEST-com.fiti.sense.AppShellUnitTest.xml:4:  <testcase name="m0ScreenConstantsMatchSpecification" classname="com.fiti.sense.AppShellUnitTest" time="0.001"/>
-app/src/main/java/com/fiti/sense/MainActivity.kt:1:package com.fiti.sense
-app/src/test/java/com/fiti/sense/AppShellUnitTest.kt:1:package com.fiti.sense
-```
+(Files removed. No output found)
 
 ## 4. Gradle checks and testsuite counts
 `JAVA_HOME=/home/fmeso/Downloads/android-studio-rabbit2-patch3-linux/android-studio/jbr ./gradlew check --rerun-tasks`
@@ -60,20 +58,19 @@ M0 manifest check passed (R-001, R-003): allowBackup=false, backup exclusion rul
 
 Testsuite classes (`grep -h '<testsuite ' app/build/test-results/testDebugUnitTest/TEST-*.xml | sort`):
 ```xml
-<testsuite name="com.fiti.health.sensing.baseline.BaselineEngineUnitTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-11-30T20:27:55.890Z" hostname="fmeso-Lat" time="0.092">
-<testsuite name="com.fiti.health.sensing.baseline.DailyBaselineEvaluatorUnitTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-30T20:27:55.987Z" hostname="fmeso-Lat" time="0.063">
-<testsuite name="com.fiti.health.sensing.baseline.DataCompletenessUnitTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-30T20:27:56.054Z" hostname="fmeso-Lat" time="0.002">
-<testsuite name="com.fiti.health.sensing.DesignTokensUnitTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-30T20:27:55.639Z" hostname="fmeso-Lat" time="0.182">
-<testsuite name="com.fiti.health.sensing.mobility.MobilityMetricsUnitTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-11-30T20:27:56.070Z" hostname="fmeso-Lat" time="0.142">
-<testsuite name="com.fiti.health.sensing.RetentionBaselineAlignmentUnitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-30T20:27:55.826Z" hostname="fmeso-Lat" time="0.031">
-<testsuite name="com.fiti.health.sensing.storage.RetentionPolicyUnitTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-30T20:27:56.221Z" hostname="fmeso-Lat" time="0.011">
-<testsuite name="com.fiti.health.sensing.storage.SqlCipherRawKeyFormatterUnitTest" tests="5" skipped="0" failures=\"0\" errors=\"0\" timestamp=\"2026-11-30T20:27:56.244Z\" hostname=\"fmeso-Lat\" time=\"0.044\">
-<testsuite name="com.fiti.health.sensing.storage.StorageRecoveryPolicyUnitTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-30T20:27:56.298Z" hostname="fmeso-Lat" time="0.239">
-<testsuite name="com.fiti.health.sensing.storage.WrappedKeyBlobCodecUnitTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-30T20:27:56.546Z" hostname="fmeso-Lat" time="0.019">
-<testsuite name="com.fiti.health.sensing.WcagContrastUnitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-30T20:27:55.861Z" hostname="fmeso-Lat" time="0.008">
-<testsuite name="com.fiti.sense.AppShellUnitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-30T20:27:56.567Z" hostname="fmeso-Lat" time="0.001">
+<testsuite name="com.fiti.health.sensing.baseline.BaselineEngineUnitTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-11-30T22:02:22.487Z" hostname="fmeso-Lat" time="0.055">
+<testsuite name="com.fiti.health.sensing.baseline.DailyBaselineEvaluatorUnitTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-30T22:02:22.545Z" hostname="fmeso-Lat" time="0.032">
+<testsuite name="com.fiti.health.sensing.baseline.DataCompletenessUnitTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-30T22:02:22.579Z" hostname="fmeso-Lat" time="0.003">
+<testsuite name="com.fiti.health.sensing.DesignTokensUnitTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-30T22:02:22.261Z" hostname="fmeso-Lat" time="0.182">
+<testsuite name="com.fiti.health.sensing.mobility.MobilityMetricsUnitTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-11-30T22:02:22.587Z" hostname="fmeso-Lat" time="0.052">
+<testsuite name="com.fiti.health.sensing.RetentionBaselineAlignmentUnitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-30T22:02:22.447Z" hostname="fmeso-Lat" time="0.013">
+<testsuite name="com.fiti.health.sensing.storage.RetentionPolicyUnitTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-30T22:02:22.642Z" hostname="fmeso-Lat" time="0.002">
+<testsuite name="com.fiti.health.sensing.storage.SqlCipherRawKeyFormatterUnitTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-30T22:02:22.647Z" hostname="fmeso-Lat" time="0.02">
+<testsuite name="com.fiti.health.sensing.storage.StorageRecoveryPolicyUnitTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-30T22:02:22.670Z" hostname="fmeso-Lat" time="0.47">
+<testsuite name="com.fiti.health.sensing.storage.WrappedKeyBlobCodecUnitTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-30T22:02:23.154Z" hostname="fmeso-Lat" time="0.051">
+<testsuite name="com.fiti.health.sensing.WcagContrastUnitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-30T22:02:22.463Z" hostname="fmeso-Lat" time="0.009">
 ```
-*Total unit tests: 85*
+*Total unit tests: 84*
 *Mobility tests (`MobilityMetricsUnitTest`): 19*
 
 ## 5. Mobility Isolation
@@ -153,14 +150,34 @@ app/src/main/java/com/fiti/health/sensing/mobility/MobilityTypes.kt:77:        c
 ```
 
 ## 7. Instrumented Suite on Phone
-```
-FAILURE: Build failed with an exception.
 
-* What went wrong:
-Execution failed for task ':app:connectedDebugAndroidTest' (registered by plugin 'com.android.internal.application').
-> com.android.builder.testing.api.DeviceException: No connected devices!
+Test results from `app/build/outputs/androidTest-results/connected/debug/TEST-SM-N981B - 13.xml`:
+```xml
+<testsuites tests="13" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-11-30T22:05:06" hostname="localhost">
+  <testsuite name="com.fiti.health.sensing.AppContextInstrumentedTest" tests="1" failures="0" errors="0" skipped="0" time="0.002" timestamp="2026-11-30T22:05:06" hostname="localhost">
+    <testcase name="useAppContextMatchesPackageAndDisablesBackup" classname="com.fiti.health.sensing.AppContextInstrumentedTest" time="0.002" />
+  </testsuite>
+  <testsuite name="com.fiti.health.sensing.FiTiFontScaleUiTest" tests="1" failures="0" errors="0" skipped="0" time="3.264" timestamp="2026-11-30T22:05:06" hostname="localhost">
+    <testcase name="keyNodesRemainDisplayedAt200PercentFontScaleOnAllScreens" classname="com.fiti.health.sensing.FiTiFontScaleUiTest" time="3.264" />
+  </testsuite>
+  <testsuite name="com.fiti.health.sensing.FiTiHealthUiTest" tests="3" failures="0" errors="0" skipped="0" time="6.049" timestamp="2026-11-30T22:05:06" hostname="localhost">
+    <testcase name="privacySwitchesAreDisabledOffWithRoleSwitchAndButtonsAreDisabled" classname="com.fiti.health.sensing.FiTiHealthUiTest" time="1.610" />
+    <testcase name="checkInSegmentedSelectorSelectsEachStepWithAmendmentA2Semantics" classname="com.fiti.health.sensing.FiTiHealthUiTest" time="2.160" />
+    <testcase name="appStartsOnPrivacyAndAllTabsAndConsentAreReachable" classname="com.fiti.health.sensing.FiTiHealthUiTest" time="2.279" />
+  </testsuite>
+  <testsuite name="com.fiti.health.sensing.storage.EncryptedStorageInstrumentedTest" tests="8" failures="0" errors="0" skipped="0" time="2.403" timestamp="2026-11-30T22:05:06" hostname="localhost">
+    <testcase name="instantWipeDeletesKeyAndAllDatabaseFiles" classname="com.fiti.health.sensing.storage.EncryptedStorageInstrumentedTest" time="0.327" />
+    <testcase name="transientFailureRetriesOnceAndFailsClosedWithoutDeleting" classname="com.fiti.health.sensing.storage.EncryptedStorageInstrumentedTest" time="0.064" />
+    <testcase name="recoveryOnThreeDefinitiveFailuresOnly" classname="com.fiti.health.sensing.storage.EncryptedStorageInstrumentedTest" time="1.027" />
+    <testcase name="wipePendingMarkerCompletesIdempotentlyOnRestart" classname="com.fiti.health.sensing.storage.EncryptedStorageInstrumentedTest" time="0.281" />
+    <testcase name="keyInfoReportsSecurityLevelAndLogsTier" classname="com.fiti.health.sensing.storage.EncryptedStorageInstrumentedTest" time="0.144" />
+    <testcase name="databaseFileOnDiskIsCiphertextNotPlaintext" classname="com.fiti.health.sensing.storage.EncryptedStorageInstrumentedTest" time="0.144" />
+    <testcase name="copiedPreWipeDatabaseCannotBeOpenedAfterInstantWipe" classname="com.fiti.health.sensing.storage.EncryptedStorageInstrumentedTest" time="0.166" />
+    <testcase name="supportOpenHelperFactoryAccepts67ByteRawKeyAndWalReopen" classname="com.fiti.health.sensing.storage.EncryptedStorageInstrumentedTest" time="0.250" />
+  </testsuite>
+</testsuites>
 ```
-*Failed verbatim. Tests aborted.*
+*Note: No failures detected. `FiTiFontScaleUiTest` now correctly passes.*
 
 ## 8. Hashes
 ```
@@ -181,23 +198,22 @@ c29e3125eea9967e357d54965ed9fe229f9daa50d4df605ed40be00296c91b23  docs/research/
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Phone Wake/Status | `adb shell input... dumpsys power` | `adb: no devices/emulators found` |
-| Repo Status | `git status --short` etc | M4 changes (a6adce3) present. Stale `com.fiti.sense` files found. |
-| Gradle Check & XML Counts | `./gradlew check --rerun-tasks` / `grep '<testsuite'` | Guard checks passed. Total Tests: 85. Mobility: 19. |
+| Phone Wake/Status | `adb shell input... dumpsys power` | Connected. Screen awake. |
+| Repo Status | `git status --short` etc | M4 changes present. Stale files fully removed. |
+| Gradle Check & XML Counts | `./gradlew check --rerun-tasks` / `grep '<testsuite'` | Guard checks passed. Total Tests: 84. Mobility: 19. |
 | Mobility Isolation | `grep -rnE 'import (android\|...)'` | Pass (exit code 1, 0 output). Zero imports. |
 | Storage/Baseline Isolation | `grep -rniE 'storage\|baseline'` | Pass (exit code 1, 0 output). |
 | Manifest Guard | `grep -n "LOCATION" AndroidManifest.xml` | Pass (exit code 1, 0 output). No Location perm. |
-| Test Quality (Distances) | `grep -nE '10007[0-9]\|111195\|20015' *.kt` | Empty (No hardcoded test distances) |
-| Test Quality (Shuffle) | `grep -nE 'shuffle\|Random\(' *.kt` | 6 matches |
+| Test Quality (Distances) | `grep -nE '10007[0-9]\\|111195\\|20015' *.kt` | Empty (No hardcoded test distances) |
+| Test Quality (Shuffle) | `grep -nE 'shuffle\\|Random\\(' *.kt` | 6 matches |
 | Test Quality (Centroid) | `grep -n 'AMBIGUOUS_CENTROID' *.kt` | Tests: 2 hits. Main: 3 hits. |
-| Test Quality (Floats) | `grep -nE '1e-6\|1e-9\|1\.0' *.kt` | 25 matches |
-| Test Quality (Metrics) | `grep -nE '100\.0\|6_371_008\.8\|6371008\.8'` | 5 matches |
-| Instrumented Tests | `./gradlew connectedDebugAndroidTest` | FAILED (`No connected devices!`) |
+| Test Quality (Floats) | `grep -nE '1e-6\\|1e-9\\|1\\.0' *.kt` | 25 matches |
+| Test Quality (Metrics) | `grep -nE '100\\.0\\|6_371_008\\.8\\|6371008\\.8'` | 5 matches |
+| Instrumented Tests | `./gradlew connectedDebugAndroidTest` | 13 PASSED on device. |
 | Hashes Verification | `sha256sum` | Successful output creation |
 
 ## NOT verifiable by an agent
 - TalkBack announcements and haptic feel on a physical device.
-- Anything requiring an attached physical device (as the connection failed).
 
 ## Not covered
 - API 31/32 emulator runs.
